@@ -463,6 +463,9 @@ footer{max-width:1060px;margin:0 auto;padding:0 16px 26px;font-size:11.5px;color
 
     <div class="card">
       <h2>5 · Before photo</h2>
+      <div class="fld"><label for="f-bbs-person">BBS person name — the person you observed <span class="mut">(optional)</span></label>
+        <input type="text" id="f-bbs-person" maxlength="120" autocomplete="off"
+          placeholder="Name of the employee whose behaviour you observed"></div>
       <p class="hint">Attach the BEFORE photo of what you saw. If it is not uploaded, the PDF prints an
       empty white box with a border line — you can paste or staple the photo on the printout.
       The <b>after photo</b> is added by the department manager when the training is completed.</p>
@@ -3998,6 +4001,7 @@ $('#obsForm').addEventListener('submit', async ev => {
       subLocation:    selectValue('f-subloc'),
       obsType:        OBS_TYPE,
       description:    $('#f-description').value.trim(),
+      bbsPerson:      $('#f-bbs-person').value.trim(),
       bodyPosition:   Array.from(CHIP_SEL.bodyPosition),
       ppe:            Array.from(CHIP_SEL.ppe),
       tools:          Array.from(CHIP_SEL.tools),
@@ -4188,7 +4192,9 @@ $('#a-organize').addEventListener('click', async () => {
     toast('Drive folders organized — ' + r.moved + ' file(s) moved, ' + r.alreadyOk + ' already in place' +
       (r.skipped ? ', ' + r.skipped + ' skipped' : '') + '.');
   }catch(e){
-    toast('Organize failed: ' + e.message);
+    toast(/invalid admin password/i.test(e.message)
+      ? 'Organize failed: admin password changed — please log in to the Admin Dashboard again, then press Organize.'
+      : 'Organize failed: ' + e.message);
   }finally{
     btn.disabled = false; btn.textContent = 'Organize Drive folders';
   }
@@ -4464,6 +4470,7 @@ $('#a-pw-save').addEventListener('click', async () => {
     $('#a-mgr-pw').value = ''; $('#a-admin-pw').value = '';
     $('#a-mgr-pw-now').value   = res.managerPassword || '';
     $('#a-admin-pw-now').value = res.adminPassword || '';
+    if (admPw) ADMIN_PW = admPw;   // keep THIS admin session valid after changing the admin password
     toast('Passwords saved — ' +
       (mgrPw ? 'the Manager Update tab now uses the NEW manager password' : 'manager password unchanged') +
       (admPw ? (mgrPw ? ', ' : ' — ') + 'the Admin dashboard now uses the NEW admin password' : '') + '.');
@@ -4834,7 +4841,8 @@ function procObsRow(x, withBtn, btnLabel){
     : '<span class="badge">open</span>';
   return '<div class="st-row"><b class="ref">' + esc(x.ref) + '</b> ' + badge +
     '<div class="mut">' + esc(x.date || '\u2014') + ' · ' + esc(x.location || '\u2014') + ' · ' +
-    esc(x.obsType || '\u2014') + ' · observer: ' + esc(x.observerName || '\u2014') + '</div>' +
+    esc(x.obsType || '\u2014') + ' · observer: ' + esc(x.observerName || '\u2014') +
+    (x.bbsPerson ? ' · observed: ' + esc(x.bbsPerson) : '') + '</div>' +
     (x.description ? '<div class="mut" style="margin-top:2px">' + esc(String(x.description).slice(0, 160)) + '</div>' : '') +
     '<div style="margin-top:6px">' +
     (x.pdfUrl ? '<a href="' + esc(x.pdfUrl) + '" target="_blank" rel="noopener" style="color:var(--blue);font-weight:700;text-decoration:none;margin-right:12px">Open PDF</a>'
@@ -4969,6 +4977,7 @@ function mgrQrRow(x){
     '<div>' + esc(x.description || '(no description)') + '</div>' +
     '<div class="mut">Observer: ' + esc(x.observerName || '\u2014') +
       (x.observerEmail ? ' · ' + esc(x.observerEmail) : '') +
+      (x.bbsPerson ? ' · observed person: ' + esc(x.bbsPerson) : '') +
       (x.trainingDone ? ' · attendees: ' + esc(String(x.attendeeCount || 0)) : '') + '</div>' +
     '<div style="margin-top:6px">' +
       (x.pdfUrl ? '<a href="' + esc(x.pdfUrl) + '" target="_blank" rel="noopener" ' +
@@ -6010,4 +6019,3 @@ async function loadLists(){
 </script>
 </body>
 </html>
-
