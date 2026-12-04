@@ -749,7 +749,7 @@ footer{max-width:1060px;margin:0 auto;padding:0 16px 26px;font-size:11.5px;color
         <p class="hint">Every self-training the observers submitted through their training link — <b>3 steps</b>:
         <b>1 · Review answers</b> (test, score, feedback, employee signature) → press <b>Reviewed — continue to upload</b> →
         <b>2 · Upload</b> the AFTER photo + the manager name + the manager signature →
-        <b>3 · Upload to Drive</b>: ONE combined PDF goes to the Drive folder <b>Training Records</b> —
+        <b>3 · Upload to Drive</b>: ONE combined PDF goes to the department's <b>Training Complete</b> sub-folder —
         <b>page 1</b> = the BBS observation sheet, <b>page 2</b> = the training record with both signatures
         and the after photo. No separate signature files are saved in Drive.</p>
         <div id="tl-list"></div>
@@ -821,8 +821,8 @@ footer{max-width:1060px;margin:0 auto;padding:0 16px 26px;font-size:11.5px;color
       <h2>Training links — observer self-training</h2>
       <p class="hint">Each department manager creates a self-training link for the observer (video → 90% watched →
       test → feedback → name + signature + submit). The submissions appear here; the manager checks everything
-      and presses <b>Approve &amp; file to Drive</b> — the training record PDF lands in the Drive folder
-      <b>Training Records</b>.</p>
+      and presses <b>Approve &amp; file to Drive</b> — the training record PDF lands in the department's
+      <b>Training Complete</b> sub-folder.</p>
       <div class="statgrid" id="a-tl-cards" style="margin:10px 0"></div>
       <div style="overflow-x:auto"><table class="tbl" id="a-tlinks"></table></div>
     </div>
@@ -902,13 +902,24 @@ footer{max-width:1060px;margin:0 auto;padding:0 16px 26px;font-size:11.5px;color
       <div style="margin-top:14px">
         <button type="button" class="ghost" id="a-organize" style="padding:9px 18px">Organize Drive folders</button>
         <p class="hint" style="margin:6px 0 0">Every new PDF goes into its department folder
-        <b>by itself</b> — the submit box shows the exact folder (e.g. <b>PDF Reports/Electrical/</b>).
+        <b>by itself</b> — the submit box shows the exact folder (e.g. <b>Electrical/BBS Complete/</b>).
         This button moves older PDFs that were saved before the update: every PDF lands in
-        <b>Tech Park BBS Observations/PDF Reports/&lt;Department&gt;/</b> (BBS forms) or
-        <b>…/Training Records/&lt;Department&gt;/</b> (training records). It also runs once
+        <b>Tech Park BBS Observations/&lt;Department&gt;/BBS Complete/</b> (BBS forms) or
+        <b>…/&lt;Department&gt;/Training Complete/</b> (training records). When the two old
+        top-level folders ("PDF Reports", "Training Records") hold no file any more, they are
+        removed automatically. It also runs once
         automatically when you open the Admin Dashboard. Safe to run any time — files already in the
         right folder are not touched. Unknown refs go to <b>General</b>.</p>
         <div id="a-org-result" hidden style="margin-top:10px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13px;background:#f6fbf7"></div>
+      </div>
+      <div style="margin-top:14px">
+        <button type="button" class="ghost" id="a-reset-count" style="padding:9px 18px">Reset slip count</button>
+        <p class="hint" style="margin:6px 0 0">Slip numbers start <b>by themselves at 0001 on the 1st of every
+        new month</b> — the first slip of December is <b>BBS-202612-0001</b>, the next month begins again
+        at 0001. Press this button only when trial submissions got counted and the next slip must be
+        number 1 again: the count of the current month goes back to zero and the next observation
+        becomes <b>BBS-&lt;month&gt;-0001</b>. Photos, sheets and Drive files are not touched.</p>
+        <div id="a-rc-result" hidden style="margin-top:10px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13px;background:#f6fbf7"></div>
       </div>
     </div>
   </div>
@@ -4087,8 +4098,9 @@ function adminLoad(pw){
     if (!window.__driveAutoOrganized) {
       window.__driveAutoOrganized = true;
       API.call({ action:'organizeDriveFolders', password: pw })
-        .then(r => { if (r && r.moved > 0) toast('Drive fixed: ' + r.moved +
-          ' old PDF file(s) moved into their department folders.'); })
+        .then(r => { if (r && (r.moved > 0 || r.cleaned > 0)) toast('Drive fixed: ' + (r.moved || 0) +
+          ' old PDF file(s) moved into their department folders' +
+          (r.cleaned > 0 ? ', ' + r.cleaned + ' empty old folder(s) removed.' : '.')); })
         .catch(() => {});
     }
 
@@ -4197,6 +4209,29 @@ $('#a-organize').addEventListener('click', async () => {
       : 'Organize failed: ' + e.message);
   }finally{
     btn.disabled = false; btn.textContent = 'Organize Drive folders';
+  }
+});
+
+/* ---- Reset slip count: current month back to ZERO → next slip = 0001 ---- */
+$('#a-reset-count').addEventListener('click', async () => {
+  if (!ADMIN_PW){ toast('Admin session lost — please log in again.'); return; }
+  if (!window.confirm('Set the slip count of this month back to ZERO?\nThe next observation will get slip number 0001 again.')) return;
+  const btn = $('#a-reset-count');
+  btn.disabled = true; btn.textContent = 'Resetting…';
+  try{
+    const r = await API.call({ action:'resetSlipCount', password: ADMIN_PW });
+    $('#a-rc-result').innerHTML =
+      '<b>Done.</b> The count is zero again — the next slip will be <b>' + esc(r.nextRef || '') + '</b>' +
+      (r.month ? ' (month ' + esc(r.month) + ').' : '.') +
+      '<div style="margin-top:6px;color:#55606d">Every new month starts at 0001 by itself — no need to press this again.</div>';
+    $('#a-rc-result').hidden = false;
+    toast('Slip count reset — next slip: ' + (r.nextRef || '0001'));
+  }catch(e){
+    toast(/invalid admin password/i.test(e.message)
+      ? 'Reset failed: admin password changed — please log in to the Admin Dashboard again, then press Reset slip count.'
+      : 'Reset failed: ' + e.message);
+  }finally{
+    btn.disabled = false; btn.textContent = 'Reset slip count';
   }
 });
 
@@ -5584,7 +5619,7 @@ async function tlApprove(token){
   try{
     const res = await API.call({ action:'approveTrainingLink', password: MGR_PW, payload: { token: token } });
     toast(res.ref + ' approved — the ONE combined PDF (BBS page 1 + training page 2) is filed in Drive' +
-      (res.folder ? ' (' + res.folder + ').' : ' (Training Records).'));
+      (res.folder ? ' (' + res.folder + ').' : ' (Training Complete).'));
     if (res.pdfUrl) window.open(res.pdfUrl, '_blank');
     await tlLoadList();
   }catch(e){
@@ -5667,7 +5702,7 @@ function renderDfList(){
     const folderLink = g.folderUrl
       ? '<div style="margin:2px 0 8px"><a href="' + esc(g.folderUrl) + '" target="_blank" rel="noopener" ' +
         'style="color:var(--blue);font-weight:700;text-decoration:none">Open folder \u2014 ' +
-        'PDF Reports/' + esc(g.department) + '/</a></div>'
+        esc(g.department) + '/ (BBS Complete + Training Complete)</a></div>'
       : '';
     return deptBlockHtml(g.department, g.items,
       folderLink + g.items.map(dfItemHtml).join(''),
