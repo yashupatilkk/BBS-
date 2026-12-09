@@ -463,8 +463,8 @@ footer{max-width:1060px;margin:0 auto;padding:0 16px 26px;font-size:11.5px;color
 
     <div class="card">
       <h2>5 · Before photo</h2>
-      <div class="fld"><label for="f-bbs-person">BBS person name — the person you observed <span class="mut">(optional)</span></label>
-        <input type="text" id="f-bbs-person" maxlength="120" autocomplete="off"
+      <div class="fld"><label for="f-bbs-person">BBS person name — the person you observed <span style="color:var(--red)">*</span></label>
+        <input type="text" id="f-bbs-person" maxlength="120" autocomplete="off" required
           placeholder="Name of the employee whose behaviour you observed"></div>
       <p class="hint">Attach the BEFORE photo of what you saw. If it is not uploaded, the PDF prints an
       empty white box with a border line — you can paste or staple the photo on the printout.
@@ -772,7 +772,10 @@ footer{max-width:1060px;margin:0 auto;padding:0 16px 26px;font-size:11.5px;color
   <div id="a-dash" hidden>
     <div class="card">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
-        <h2 style="margin:0">Summary</h2>
+        <div style="display:flex;align-items:baseline;gap:10px;min-width:0">
+          <h2 style="margin:0">Summary</h2>
+          <span id="build-tag" style="font-size:11px;color:#94a3b8;white-space:nowrap"></span>
+        </div>
         <button type="button" class="ghost" id="btn-settings" style="padding:8px 14px">Backend settings</button>
       </div>
       <div class="statgrid" id="a-cards"></div>
@@ -897,8 +900,15 @@ footer{max-width:1060px;margin:0 auto;padding:0 16px 26px;font-size:11.5px;color
       <h2>Tools</h2>
       <div class="pwrow">
         <input type="text" id="a-ref" placeholder="Ref No, e.g. BBS-202611-0007">
+        <button type="button" class="ghost" id="a-edit" style="padding:9px 18px">Edit observation</button>
         <button type="button" class="ghost" id="a-regen" style="padding:9px 18px">Regenerate PDF</button>
       </div>
+      <p class="hint" style="margin:6px 0 0"><b>Edit observation (FULL editor)</b>: open the saved slip by
+      Ref No and correct EVERYTHING — observer, BBS person, description, actions, status, department,
+      location, checklist answers, the training record (even after the training is complete) — then press
+      <b>Save + rebuild PDF</b>: the sheet row is updated and the official PDF is generated again into the
+      department's <b>BBS Complete</b> folder. Photos can be changed or deleted right in the editor
+      (a deleted photo goes to the Drive trash — recoverable). Ref No / timestamp stay protected.</p>
       <div style="margin-top:14px">
         <button type="button" class="ghost" id="a-organize" style="padding:9px 18px">Organize Drive folders</button>
         <p class="hint" style="margin:6px 0 0">Every new PDF goes into its department folder
@@ -1028,6 +1038,23 @@ footer{max-width:1060px;margin:0 auto;padding:0 16px 26px;font-size:11.5px;color
       <button type="button" class="ghost" id="att-clear">Clear</button>
       <button type="button" class="ghost" id="att-cancel">Cancel</button>
       <button type="button" class="ghost" id="att-save" style="background:var(--blue);border-color:var(--blue);color:#fff">Save signature</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= EDIT OBSERVATION MODAL (ADMIN) ================= -->
+<div class="mwrap" id="edit-wrap">
+  <div class="modal" style="width:min(680px,94vw);max-height:92vh;overflow:auto">
+    <h3>Edit observation — <span id="ed-ref">—</span></h3>
+    <p class="hint">Change ANYTHING that is wrong — every field, the checklist answers, the training record
+    (even after the training is complete) — then press <b>Save + rebuild PDF</b>: the sheet row is updated and
+    the official PDF is generated again (the combined training PDF too, when the training is done).
+    Photos can be <b>changed or deleted</b> right here (a deleted photo goes to the Drive trash — recoverable).</p>
+    <div id="ed-body"></div>
+    <p class="hint" id="ed-fixed" style="margin-top:10px"></p>
+    <div class="mbtns">
+      <button type="button" class="ghost" id="ed-cancel">Cancel</button>
+      <button type="button" class="ghost" id="ed-save" style="background:var(--blue);border-color:var(--blue);color:#fff">Save + rebuild PDF</button>
     </div>
   </div>
 </div>
@@ -3939,25 +3966,62 @@ function updatePhotoCard(card){
   if (has) card.querySelector('.ph-img').src = PHOTOS[slot].preview;
 }
 
+/* Shrinks a picked photo BEFORE upload: max 1600 px on the long side,
+   JPEG quality 0.82. A phone photo of 4–8 MB becomes ~200–400 KB, so the
+   submit sends far less data — the slip is saved several times FASTER.
+   Falls back to the original file when the browser cannot decode it
+   (e.g. iPhone HEIC) — then it uploads as before. */
+async function compressImage(file, maxPx, quality){
+  maxPx = maxPx || 1600; quality = quality || 0.82;
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((ok, bad) => {
+      const im = new Image();
+      im.onload = () => ok(im); im.onerror = bad; im.src = url;
+    });
+    const scale = Math.min(1, maxPx / Math.max(img.width, img.height));
+    const w = Math.max(1, Math.round(img.width  * scale));
+    const h = Math.max(1, Math.round(img.height * scale));
+    const c = document.createElement('canvas');
+    c.width = w; c.height = h;
+    c.getContext('2d').drawImage(img, 0, 0, w, h);
+    const out = c.toDataURL('image/jpeg', quality);
+    return { data: out.split(',')[1] || '', type: 'image/jpeg',
+             name: String(file.name || 'photo.jpg').replace(/\.[^.]+$/, '') + '.jpg',
+             preview: out };
+  } catch (e) {
+    return null;                                   // decode failed → raw upload
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
 $$('.photocard').forEach(card => {
   const slot = card.dataset.slot;
   const file = card.querySelector('.ph-file');
   const openPick = () => file.click();
   card.querySelector('.ph-box').addEventListener('click', openPick);
   card.querySelector('.ph-add').addEventListener('click', openPick);
-  file.addEventListener('change', () => {
+  file.addEventListener('change', async () => {
     const f = file.files && file.files[0];
     if (!f) return;
     if (f.size > 8 * 1024 * 1024){ toast('Photo is larger than 8 MB — please pick a smaller one.'); file.value = ''; return; }
-    const r = new FileReader();
-    r.onload = () => {
-      PHOTOS[slot] = { data: String(r.result).split(',')[1] || '',
-                       type: f.type || 'image/jpeg', name: f.name || (slot + '.jpg'),
-                       preview: String(r.result) };
+    const small = await compressImage(f);
+    if (small) {
+      PHOTOS[slot] = small;
       updatePhotoCard(card);
-      toast('Photo ready (' + f.name + ').');
-    };
-    r.readAsDataURL(f);
+      toast('Photo ready (' + f.name + ') — compressed for fast submit.');
+    } else {
+      const r = new FileReader();
+      r.onload = () => {
+        PHOTOS[slot] = { data: String(r.result).split(',')[1] || '',
+                         type: f.type || 'image/jpeg', name: f.name || (slot + '.jpg'),
+                         preview: String(r.result) };
+        updatePhotoCard(card);
+        toast('Photo ready (' + f.name + ').');
+      };
+      r.readAsDataURL(f);
+    }
   });
   card.querySelector('.ph-del').addEventListener('click', () => {
     PHOTOS[slot] = null; file.value = ''; updatePhotoCard(card);
@@ -3986,7 +4050,8 @@ $('#obsForm').addEventListener('submit', async ev => {
   const need = [
     ['f-obs-date','Observation date'], ['f-name','Observer name'],
     ['f-activity','Activity'], ['f-dept','Department'],
-    ['f-location','Line / Work Area / Location'], ['f-description','Describe the observation']
+    ['f-location','Line / Work Area / Location'], ['f-description','Describe the observation'],
+    ['f-bbs-person','BBS person name (the person you observed)']
   ];
   for (const [id,label] of need){
     const v = (id === 'f-activity' || id === 'f-dept' || id === 'f-location')
@@ -4084,6 +4149,9 @@ function wireStatusButtons(container, pw){
 function adminLoad(pw){
   return API.call({ action:'getAdminData', password:pw }).then(d => {
     ADMIN_PW = pw;
+    const bt = $('#build-tag');                            // visible build tag:
+    if (bt) bt.textContent = 'build ' + (d.build ||       // proves the NEW code
+      '? (old backend — redeploy Code.gs)');               // really went live
     document.body.classList.add('admin-mode');   // reveal "+" add buttons (saved for everyone)
     $('#a-gate').hidden = true;
     $('#a-dash').hidden = false;
@@ -4185,6 +4253,179 @@ $('#a-regen').addEventListener('click', () => {
     .catch(e => toast('Regenerate failed: ' + e.message));
 });
 
+/* ---- Edit observation: open the saved slip, correct it, rebuild the PDF ---- */
+/* FULL EDITOR — every editable column of the slip. Groups: the observation
+   itself · location · the checklist answers (comma-separated option names —
+   the PDF re-ticks whatever matches the form options) · the TRAINING record
+   (editable even AFTER the training is complete). Photos are handled by the
+   dedicated photo cards below (change / delete). */
+const ED_FIELDS_ = [
+  ['Observation Date','date'], ['Observer Name','text'], ['Observer Email','text'],
+  ['Activity','text'], ['Department','select'], ['Observation Type','select'],
+  ['BBS Person','text'], ['Observation Description','area'],
+  ['Status','select'], ['Immediate Action Taken','area'], ['Corrective Action','area'],
+  ['Responsible Person','text'], ['Target Date','date'],
+  ['Building','text'], ['Floor','text'], ['Location','text'],
+  ['Body Position','area'], ['PPE','area'], ['Tools','area'],
+  ['Work Environment','area'], ['Procedures','area'],
+  ['Training Date','date'], ['Training Mode','select'], ['Training Attendance','text'],
+  ['Training Feedback','area'], ['Attendee Count','text'], ['Training Attendees','area'],
+  ['Manager Name','text']
+];
+const ED_CHECK_ = ['Body Position','PPE','Tools','Work Environment','Procedures'];
+let ED_CUR = null;                                    // the loaded observation
+let ED_PHOTOS = { before: { set: null, del: false }, after: { set: null, del: false } };
+
+function edOpen(ref){
+  $('#ed-ref').textContent = ref;
+  $('#ed-body').innerHTML = '<p class="hint">Loading…</p>';
+  $('#ed-fixed').textContent = '';
+  ED_PHOTOS = { before: { set: null, del: false }, after: { set: null, del: false } };
+  $('#edit-wrap').classList.add('open');
+  API.call({ action:'getObservationAdmin', ref, password: ADMIN_PW }).then(o => {
+    ED_CUR = o; edRender(o);
+  }).catch(e => { $('#edit-wrap').classList.remove('open'); toast('Edit failed: ' + e.message); });
+}
+
+function edRender(o){
+  const deptOpts = Array.from($('#f-dept').options).map(op => op.value).filter(Boolean);
+  if (o['Department'] && deptOpts.indexOf(o['Department']) < 0) deptOpts.unshift(o['Department']);
+  const typeOpts = ['Unsafe Act','Unsafe Condition','Environment','Recognition'];
+  const stOpts = ['Open','In Progress','Completed','Approved'];
+  if (o['Status'] && stOpts.indexOf(o['Status']) < 0) stOpts.unshift(o['Status']);
+  const modeOpts = ['Classroom','Online'];
+  if (o['Training Mode'] && modeOpts.indexOf(o['Training Mode']) < 0) modeOpts.unshift(o['Training Mode']);
+  let h = '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px 14px">';
+  ED_FIELDS_.forEach(function (f) {
+    const label = f[0], kind = f[1];
+    const v = o[label] == null ? '' : String(o[label]);
+    const req = label === 'BBS Person' ? ' <span style="color:var(--red)">*</span>' : '';
+    const hint = ED_CHECK_.indexOf(label) >= 0
+      ? '<span class="hint" style="font-weight:400;display:block">comma-separated options — use the same names as on the form; unknown names print under "Other"</span>' : '';
+    let ctl;
+    if (kind === 'select') {
+      const opts = label === 'Department' ? deptOpts
+        : (label === 'Observation Type' ? typeOpts
+        : (label === 'Training Mode' ? modeOpts : stOpts));
+      ctl = '<select data-ed="' + esc(label) + '">' + opts.map(x =>
+        '<option value="' + escAttr_(x) + '"' + (x === v ? ' selected' : '') + '>' + esc(x) + '</option>').join('') + '</select>';
+    } else if (kind === 'area') {
+      ctl = '<textarea data-ed="' + esc(label) + '" rows="2" style="width:100%">' + esc(v) + '</textarea>';
+    } else {
+      ctl = '<input type="' + (kind === 'date' ? 'date' : 'text') + '" data-ed="' + esc(label) +
+        '" value="' + escAttr_(v) + '" style="width:100%">';
+    }
+    h += '<div class="fld" style="margin:0' + (kind === 'area' ? ';grid-column:1/-1' : '') + '">' +
+      '<label>' + esc(label) + req + '</label>' + ctl + hint + '</div>';
+  });
+  h += '</div>';
+  /* PHOTOS — full control inside the editor: see, change, delete */
+  h += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;margin-top:12px">' +
+    edPhotoCard('before', o['Before Photo Link']) +
+    edPhotoCard('after', o['After Photo Link']) + '</div>';
+  $('#ed-body').innerHTML = h;
+  $('#ed-fixed').innerHTML = 'Training fields stay editable even when the training is already complete — ' +
+    'saving rebuilds BOTH PDFs (BBS form + combined training record).';
+  edBindPhotos();
+}
+
+/* photo card inside the editor: thumbnail + Change / Delete buttons */
+function edPhotoCard(slot, url){
+  const has = !!(url && String(url).trim());
+  const title = slot === 'before' ? 'Before photo' : 'After photo (sign-off)';
+  return '<div class="fld" style="margin:0"><label>' + title + '</label>' +
+    '<div style="display:flex;gap:10px;align-items:flex-start">' +
+      '<div id="ed-ph-' + slot + '-box" style="flex:0 0 110px;height:84px;border:1px solid var(--line);border-radius:8px;' +
+        'display:flex;align-items:center;justify-content:center;overflow:hidden;background:#fff">' +
+        (has ? '<img src="' + escAttr_(url) + '" style="max-width:100%;max-height:100%">' : '<span class="hint">No photo</span>') +
+      '</div>' +
+      '<div style="display:flex;flex-direction:column;gap:6px">' +
+        '<button type="button" class="ghost" id="ed-ph-' + slot + '-set" style="padding:6px 12px">Change / add</button>' +
+        '<button type="button" class="ghost" id="ed-ph-' + slot + '-del" style="padding:6px 12px"' + (has ? '' : ' disabled') + '>Delete</button>' +
+        '<input type="file" id="ed-ph-' + slot + '-file" accept="image/*" hidden>' +
+      '</div>' +
+    '</div></div>';
+}
+
+function edRestorePhotoBox(slot){
+  const url = ED_CUR ? String(ED_CUR[slot === 'before' ? 'Before Photo Link' : 'After Photo Link'] || '') : '';
+  $('#ed-ph-' + slot + '-box').innerHTML = url
+    ? '<img src="' + escAttr_(url) + '" style="max-width:100%;max-height:100%">'
+    : '<span class="hint">No photo</span>';
+  $('#ed-ph-' + slot + '-del').disabled = !url;
+}
+
+function edBindPhotos(){
+  ['before','after'].forEach(function (slot) {
+    const file = $('#ed-ph-' + slot + '-file');
+    $('#ed-ph-' + slot + '-set').addEventListener('click', () => file.click());
+    file.addEventListener('change', async () => {
+      const f = file.files && file.files[0];
+      if (!f) return;
+      if (f.size > 8 * 1024 * 1024){ toast('Photo is larger than 8 MB — please pick a smaller one.'); return; }
+      const small = await compressImage(f);
+      if (!small){ toast('Could not read this image — please use a JPG or PNG.'); return; }
+      ED_PHOTOS[slot] = { set: small, del: false };
+      $('#ed-ph-' + slot + '-box').innerHTML =
+        '<img src="' + escAttr_(small.preview) + '" style="max-width:100%;max-height:100%">';
+      $('#ed-ph-' + slot + '-del').disabled = false;
+      toast('New ' + slot + ' photo ready — press Save + rebuild PDF.');
+    });
+    $('#ed-ph-' + slot + '-del').addEventListener('click', () => {
+      if (ED_PHOTOS[slot].set){                     // a freshly-picked photo → just drop it
+        ED_PHOTOS[slot] = { set: null, del: false };
+        edRestorePhotoBox(slot);
+        toast('New photo dropped — nothing will change on save.');
+        return;
+      }
+      if (!window.confirm('Remove the ' + slot + ' photo? The Drive file goes to the trash (recoverable) and the PDF is rebuilt without it.')) return;
+      ED_PHOTOS[slot] = { set: null, del: true };
+      $('#ed-ph-' + slot + '-box').innerHTML = '<span class="hint">Will be deleted on save</span>';
+      toast('Photo marked for delete — press Save + rebuild PDF.');
+    });
+  });
+}
+
+function escAttr_(s){ return esc(String(s == null ? '' : s)).replace(/"/g, '&quot;'); }
+
+$('#a-edit').addEventListener('click', () => {
+  const ref = $('#a-ref').value.trim();
+  if (!ref){ toast('Type a Ref No first.'); return; }
+  if (!ADMIN_PW){ toast('Admin session lost — please log in again.'); return; }
+  edOpen(ref);
+});
+$('#ed-cancel').addEventListener('click', () => $('#edit-wrap').classList.remove('open'));
+$('#edit-wrap').addEventListener('click', e => { if (e.target === $('#edit-wrap')) $('#edit-wrap').classList.remove('open'); });
+$('#ed-save').addEventListener('click', async () => {
+  const fields = {};
+  $$('#ed-body [data-ed]').forEach(el => { fields[el.dataset.ed] = String(el.value || '').trim(); });
+  if (!String(fields['BBS Person'] || '').trim()){
+    toast('BBS person name is required — type the name of the person you observed.'); return;
+  }
+  /* FULL EDIT: text/checklist/training fields + the photo operations */
+  const payload = { ref: (ED_CUR && ED_CUR['Ref No']) || $('#a-ref').value.trim(), fields };
+  if (ED_PHOTOS.before.set) payload.setBeforePhoto = ED_PHOTOS.before.set;
+  if (ED_PHOTOS.before.del) payload.deleteBeforePhoto = true;
+  if (ED_PHOTOS.after.set)  payload.setAfterPhoto  = ED_PHOTOS.after.set;
+  if (ED_PHOTOS.after.del)  payload.deleteAfterPhoto  = true;
+  const btn = $('#ed-save');
+  btn.disabled = true; btn.textContent = 'Saving…';
+  try{
+    const r = await API.call({ action:'editObservation', password: ADMIN_PW, payload });
+    $('#edit-wrap').classList.remove('open');
+    toast('Saved — PDF rebuilt (' + (r.edited || []).length + ' field(s), ' +
+      (r.photos || []).length + ' photo(s) updated, ' + (r.deleted || []).length + ' deleted)' +
+      (r.trainingPdfUrl ? ' · training PDF rebuilt too' : '') +
+      (r.folder ? ' · in Drive: ' + r.folder : '') + '.');
+    if (r.pdfUrl) window.open(r.pdfUrl, '_blank');
+  }catch(e){
+    toast('Save failed: ' + e.message);
+  }finally{
+    btn.disabled = false; btn.textContent = 'Save + rebuild PDF';
+    ED_PHOTOS = { before: { set: null, del: false }, after: { set: null, del: false } };
+  }
+});
+
 /* Organize Drive folders — move every PDF into its department folder */
 $('#a-organize').addEventListener('click', async () => {
   if (!ADMIN_PW){ toast('Admin session lost — please log in again.'); return; }
@@ -4193,15 +4434,19 @@ $('#a-organize').addEventListener('click', async () => {
   try{
     const r = await API.call({ action:'organizeDriveFolders', password: ADMIN_PW });
     const lines = (r.movedList || []).slice(0, 15).map(l => '<div>' + esc(l) + '</div>').join('');
+    const dupLines = (r.dedupedList || []).slice(0, 15).map(l => '<div>' + esc(l) + '</div>').join('');
     $('#a-org-result').innerHTML =
       '<b>Moved: ' + r.moved + '</b> · already in the right folder: ' + r.alreadyOk +
+      (r.deduped ? ' · <b style="color:var(--red)">duplicate copies trashed: ' + r.deduped + '</b>' : '') +
       (r.skipped ? ' · skipped: ' + r.skipped : '') +
+      (dupLines ? '<div style="margin-top:6px;color:#55606d">' + dupLines + '</div>' : '') +
       (lines ? '<div style="margin-top:6px;color:#55606d">' + lines +
         ((r.moved || 0) > 15 ? '<div class="mut">… and ' + (r.moved - 15) + ' more</div>' : '') + '</div>' : '') +
       '<div style="margin-top:6px"><a href="' + esc(r.folderUrl || '#') + '" target="_blank" rel="noopener" ' +
       'style="font-weight:700;color:var(--blue);text-decoration:none">Open the BBS Drive folder</a></div>';
     $('#a-org-result').hidden = false;
     toast('Drive folders organized — ' + r.moved + ' file(s) moved, ' + r.alreadyOk + ' already in place' +
+      (r.deduped ? ', ' + r.deduped + ' duplicate(s) cleaned' : '') +
       (r.skipped ? ', ' + r.skipped + ' skipped' : '') + '.');
   }catch(e){
     toast(/invalid admin password/i.test(e.message)
@@ -4789,19 +5034,26 @@ function updateMgrAfter(){
   if (MGR_AFTER) $('#mgr-after-img').src = MGR_AFTER.preview;
 }
 $('#mgr-after-box').addEventListener('click', () => $('#mgr-after-file').click());
-$('#mgr-after-file').addEventListener('change', () => {
+$('#mgr-after-file').addEventListener('change', async () => {
   const f = $('#mgr-after-file').files && $('#mgr-after-file').files[0];
   if (!f) return;
   if (f.size > 8 * 1024 * 1024){ toast('Photo is larger than 8 MB — please pick a smaller one.'); return; }
-  const r = new FileReader();
-  r.onload = () => {
-    MGR_AFTER = { data: String(r.result).split(',')[1] || '',
-                  type: f.type || 'image/jpeg', name: f.name || 'after.jpg',
-                  preview: String(r.result) };
+  const small = await compressImage(f);
+  if (small) {
+    MGR_AFTER = small;
     updateMgrAfter();
-    toast('After photo ready (' + f.name + ').');
-  };
-  r.readAsDataURL(f);
+    toast('After photo ready (' + f.name + ') — compressed for fast submit.');
+  } else {
+    const r = new FileReader();
+    r.onload = () => {
+      MGR_AFTER = { data: String(r.result).split(',')[1] || '',
+                    type: f.type || 'image/jpeg', name: f.name || 'after.jpg',
+                    preview: String(r.result) };
+      updateMgrAfter();
+      toast('After photo ready (' + f.name + ').');
+    };
+    r.readAsDataURL(f);
+  }
 });
 
 /* ---------- department blocks: ONE clear, separate block per department ----------
@@ -5587,23 +5839,26 @@ function renderTlList(){
       if (inp) inp.click();
     }));
   $$('#tl-list input[data-tl-file]').forEach(inp =>
-    inp.addEventListener('change', () => {
+    inp.addEventListener('change', async () => {
       const tok = inp.dataset.tlFile;
       const f = inp.files && inp.files[0];
       if (!f) return;
       if (f.size > 8 * 1024 * 1024){ toast('Photo is larger than 8 MB — please pick a smaller one.'); return; }
-      const r = new FileReader();
-      r.onload = () => {
+      const small = await compressImage(f);
+      if (small) {
+        TL_AFTER[tok] = small;
+      } else {
+        const r = new FileReader();
+        await new Promise(ok => { r.onload = ok; r.readAsDataURL(f); });
         TL_AFTER[tok] = { data: String(r.result).split(',')[1] || '',
                           type: f.type || 'image/jpeg', name: f.name || 'after.jpg',
                           preview: String(r.result) };
-        const img  = document.querySelector('#tl-list img[data-tl-img="' + tok + '"]');
-        const span = document.querySelector('#tl-list span[data-tl-span="' + tok + '"]');
-        if (img){ img.src = TL_AFTER[tok].preview; img.hidden = false; }
-        if (span) span.hidden = true;
-        toast('After photo ready (' + f.name + ').');
-      };
-      r.readAsDataURL(f);
+      }
+      const img  = document.querySelector('#tl-list img[data-tl-img="' + tok + '"]');
+      const span = document.querySelector('#tl-list span[data-tl-span="' + tok + '"]');
+      if (img){ img.src = TL_AFTER[tok].preview; img.hidden = false; }
+      if (span) span.hidden = true;
+      toast('After photo ready (' + f.name + ')' + (small ? ' — compressed for fast submit.' : '.'));
     }));
   $$('#tl-list button[data-tl-continue]').forEach(b =>
     b.addEventListener('click', () => tlMarkReviewed(b.dataset.tlContinue)));
