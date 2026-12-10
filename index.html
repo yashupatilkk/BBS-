@@ -42,6 +42,64 @@ main{max-width:1060px;margin:0 auto;padding:0 16px 60px}
 .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px 16px}
 @media(max-width:760px){.grid2,.grid3{grid-template-columns:1fr}}
 
+/* ---------- ADMIN DASHBOARD: sidebar (desktop) / slide-out drawer (mobile) ----------
+   One section at a time — no endless scrolling. Desktop shows a sticky
+   collapsible sidebar; small screens use a hamburger + slide-out drawer. */
+body:has(#a-dash:not([hidden])) main{max-width:1240px}   /* wider work area; falls back to 1060 where :has() is missing */
+#a-topbar{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--line);
+  border-radius:12px;padding:10px 14px;margin-top:14px;box-shadow:0 1px 3px rgba(16,24,40,.06);
+  position:sticky;top:8px;z-index:55}
+#a-topbar .a-top-title{display:flex;align-items:baseline;gap:10px;min-width:0;flex:1}
+#a-topbar .a-top-title h2{font-size:16px;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#a-burger{display:none;border:1px solid var(--line);background:var(--blue-soft);color:var(--blue-dark);
+  border-radius:10px;width:40px;height:38px;cursor:pointer;flex:0 0 auto;
+  align-items:center;justify-content:center}
+.admin-shell{display:flex;gap:16px;align-items:flex-start;margin-top:14px}
+#a-sidebar{background:linear-gradient(180deg,#0a3fae,#0b5fff 78%,#2f7bff);border-radius:14px;
+  padding:10px 10px 12px;flex:0 0 236px;width:236px;position:sticky;top:76px;
+  max-height:calc(100vh - 90px);overflow:auto;box-shadow:0 8px 22px rgba(9,63,174,.25)}
+.a-side-head{display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:2px 8px 8px}
+.a-side-cap{font-size:11px;font-weight:800;letter-spacing:.12em;color:rgba(255,255,255,.75);text-transform:uppercase}
+#a-side-min{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);color:#fff;
+  border-radius:8px;width:28px;height:28px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+#a-side-min:hover{background:rgba(255,255,255,.26)}
+#a-side-min svg{transition:transform .2s}
+#a-sidebar.min #a-side-min svg{transform:rotate(180deg)}
+.a-item{display:flex;align-items:center;gap:10px;width:100%;border:none;background:transparent;color:rgba(255,255,255,.92);
+  border-radius:10px;padding:11px 12px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;text-align:left;margin-top:2px}
+.a-item svg{flex:0 0 18px;width:18px;height:18px}
+.a-item:hover{background:rgba(255,255,255,.12)}
+.a-item.on{background:#fff;color:var(--blue-dark);box-shadow:0 2px 8px rgba(9,20,44,.18)}
+.a-badge{margin-left:auto;background:#fff;color:var(--blue-dark);border-radius:999px;min-width:22px;
+  padding:1px 7px;font-size:11.5px;font-weight:800;text-align:center}
+.a-side-foot{padding:10px 8px 2px;font-size:10.5px;font-weight:700;color:rgba(255,255,255,.6);letter-spacing:.06em}
+.a-main{flex:1;min-width:0}
+.a-sec{display:none}
+.a-sec.on{display:block}
+#a-overlay{position:fixed;inset:0;background:rgba(9,20,44,.5);z-index:90;opacity:0;pointer-events:none;transition:opacity .22s}
+#a-overlay.show{opacity:1;pointer-events:auto}
+@media(min-width:1000px){
+  #a-burger{display:none}
+}
+@media(max-width:999px){
+  .admin-shell{display:block;margin-top:12px}
+  #a-burger{display:flex}
+  #a-sidebar{position:fixed;left:0;top:0;bottom:0;width:284px;flex:none;border-radius:0 16px 16px 0;
+    transform:translateX(-108%);transition:transform .26s ease;z-index:95;max-height:none;padding-top:14px}
+  #a-sidebar.open{transform:none}
+  #a-sidebar .a-item{padding:14px 14px;font-size:15px}
+  #a-topbar .a-top-title{flex-direction:column;align-items:flex-start;gap:1px}
+  #a-topbar .a-top-title h2{font-size:14.5px;white-space:normal;line-height:1.25;overflow:visible;text-overflow:clip}
+  #a-topbar #build-tag{font-size:10px}
+  #btn-settings{padding:7px 10px !important;font-size:12.5px}
+}
+@media(min-width:1000px){
+  #a-sidebar.min{flex-basis:66px;width:66px;padding:10px 8px 12px}
+  #a-sidebar.min .a-lbl,#a-sidebar.min .a-badge,#a-sidebar.min .a-side-cap,#a-sidebar.min .a-side-foot{display:none}
+  #a-sidebar.min .a-item{justify-content:center;padding:12px 0}
+}
+
 /* ---------- fields ---------- */
 .fld label{display:block;font-size:13px;font-weight:700;margin-bottom:5px}
 .fld label .req{color:var(--red)}
@@ -316,6 +374,24 @@ table.tbl td{border:1px solid var(--line);padding:6px 9px}
 #toast.show{opacity:.96}
 footer{max-width:1060px;margin:0 auto;padding:0 16px 26px;font-size:11.5px;color:var(--mut);text-align:center}
 [hidden]{display:none !important}
+/* --- manager easy guide: 3-step map + big training-type picks --- */
+.msteps{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.mstep{display:flex;align-items:center;gap:10px;background:#f6f7f9;border:1px solid #e3e8ef;
+  border-radius:10px;padding:9px 12px;font-size:14.5px}
+.mstep-n{display:inline-flex;width:26px;height:26px;border-radius:999px;background:#0b5fff;color:#fff;
+  align-items:center;justify-content:center;font-weight:800;flex:none}
+.mstep-t{flex:1}
+.mchip{font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px;background:#eef1f5;color:#667085;flex:none}
+.mchip.ok{background:#e2f3e9;color:var(--green)}
+.stepno{display:inline-block;background:#0b5fff;color:#fff;font-size:12.5px;font-weight:800;
+  border-radius:7px;padding:3px 9px;margin-right:6px;vertical-align:middle}
+.tr-picks{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+@media(max-width:640px){.tr-picks{grid-template-columns:1fr}}
+.tr-pick{display:flex;flex-direction:column;gap:4px;align-items:flex-start;text-align:left;cursor:pointer;
+  border:2px solid #d6dde7;background:#fbfcfe;border-radius:12px;padding:13px 15px;font-size:14.5px;color:#1b2430}
+.tr-pick b{font-size:15.5px}
+.tr-pick small{color:#5b6675;font-size:12.8px;line-height:1.45}
+.tr-pick.sel{border-color:#0b5fff;background:#eef4ff;box-shadow:0 0 0 2px rgba(11,95,255,.15)}
 </style>
 </head>
 <body>
@@ -550,9 +626,10 @@ footer{max-width:1060px;margin:0 auto;padding:0 16px 26px;font-size:11.5px;color
     <div class="card">
       <h2>Waiting for training completion — one block per department</h2>
       <p class="hint">Every department has its <b>own separate block</b> — observations of different departments
-      never mix. Pick one of the open observations, give the employees the training, record it in
-      <b>Stage 1</b> (questions + attendee names & signatures + feedback), then close it in
-      <b>Stage 2</b> (after photo + manager signature) — the observation completes and a new PDF is generated.</p>
+      never mix. Press <b>Start training…</b> on an open observation and the panel opens with a simple
+      <b>3-step guide</b>: <b>Step 1 — Actions</b> (what was done) → <b>Step 2 — Training</b>
+      (questions + attendees + feedback) → <b>Step 3 — Finish</b> (after photo + your signature).
+      Do them top to bottom — every save ticks a step green ✓.</p>
       <div id="mgr-queue"></div>
     </div>
 
@@ -583,37 +660,65 @@ footer{max-width:1060px;margin:0 auto;padding:0 16px 26px;font-size:11.5px;color
       </div>
 
     <div id="mgr-panel" hidden>
-      <!-- ============ ACTIONS — the manager fills this FIRST ============ -->
+      <!-- ============ EASY GUIDE — the 3 steps at a glance ============ -->
+      <div class="card" id="mgr-guide">
+        <h2 style="margin:0">How to finish this observation — 3 easy steps</h2>
+        <div class="msteps">
+          <div class="mstep" id="mstep-1"><span class="mstep-n">1</span>
+            <span class="mstep-t">Actions — what was done about it?</span>
+            <span class="mchip" id="mstep-chip-1">to do</span></div>
+          <div class="mstep" id="mstep-2"><span class="mstep-n">2</span>
+            <span class="mstep-t">Training — give the training &amp; save it</span>
+            <span class="mchip" id="mstep-chip-2">to do</span></div>
+          <div class="mstep" id="mstep-3"><span class="mstep-n">3</span>
+            <span class="mstep-t">After photo + your sign — finish</span>
+            <span class="mchip" id="mstep-chip-3">to do</span></div>
+        </div>
+        <p class="hint" style="margin:8px 0 0">Work from the top: fill <b>Step 1 → Save actions</b>, then
+        <b>Step 2 → Save training record</b>, then <b>Step 3 → Complete observation</b>.
+        Every save turns its step green ✓.</p>
+      </div>
+
+      <!-- ============ STEP 1 · ACTIONS — the manager fills this FIRST ============ -->
       <div class="card" id="mgr-actions-card">
-        <h2>Actions — the manager fills this first — <span id="mgr-actions-ref">—</span>
+        <h2><span class="stepno">Step 1</span> Actions — what was done about it? — <span id="mgr-actions-ref">—</span>
           <span class="savedchip" id="mgr-actions-chip" hidden>actions saved ✓</span></h2>
-        <p class="hint">Before the training below, record the actions for this observation:
-        what was done right away, the <b>corrective action</b> that prevents a recurrence, the
-        <b>responsible person</b> (action owner) and the <b>target date</b>. The PDF report (page 1)
-        and the Admin "Open actions" tracking use these values.</p>
+        <p class="hint">Fill these 4 boxes and press <b>Save actions</b> — this writes the actions on the
+        official PDF (page 1) and lets the Admin track them.</p>
         <div class="grid2">
-          <div class="fld"><label for="mgr-immediate">Immediate action taken / observer input</label>
+          <div class="fld"><label for="mgr-immediate">What was done right now?</label>
             <textarea id="mgr-immediate" rows="3" placeholder="What was done right away?"></textarea></div>
-          <div class="fld"><label for="mgr-corrective">Corrective action / recommendation <span class="req">*</span></label>
+          <div class="fld"><label for="mgr-corrective">How will you stop it happening again? <span class="req">*</span></label>
             <textarea id="mgr-corrective" rows="3" placeholder="What should be done to prevent recurrence?"></textarea></div>
-          <div class="fld"><label for="mgr-responsible">Responsible person <span class="req">*</span></label>
+          <div class="fld"><label for="mgr-responsible">Who will do it? <span class="req">*</span></label>
             <input type="text" id="mgr-responsible" placeholder="Action owner"></div>
-          <div class="fld"><label for="mgr-target">Target date <span class="req">*</span></label>
+          <div class="fld"><label for="mgr-target">By when? <span class="req">*</span></label>
             <input type="date" id="mgr-target"></div>
         </div>
         <button type="button" class="big" id="mgr-save-actions" style="margin-top:12px;background:var(--blue);background-color:var(--blue)">Save actions</button>
-        <p class="hint" style="text-align:center;margin:8px 0 0">Saving updates the PDF report immediately — then continue with the training below.</p>
+        <p class="hint" style="text-align:center;margin:8px 0 0">Saving ticks <b>Step 1</b> — then continue with <b>Step 2 · Training</b> below.</p>
       </div>
 
-      <!-- ============ TRAINING — ONE card, ONE dropdown: Online link OR Classroom record ============ -->
+      <!-- ============ STEP 2 · TRAINING — ONE card, ONE choice: Online link OR Classroom record ============ -->
       <div class="card" id="mgr-training">
-        <h2>Training — <span id="mgr-panel-ref">—</span>
+        <h2><span class="stepno">Step 2</span> Training — give the training &amp; save it — <span id="mgr-panel-ref">—</span>
           <span class="savedchip" id="mgr-saved-chip" hidden>training saved ✓</span></h2>
         <p class="hint" id="mgr-panel-obs"></p>
-        <p class="hint"><b>Choose the training type</b> — only the fields for THAT type open below. One training per observation is enough;
-        both finish the same way (after photo + sign-off → completed ✓ → PDF in Drive).</p>
+        <p class="hint"><b>Choose ONE way</b> — tap one of the two big buttons below. Only the fields for THAT
+        way open. One training per observation is enough.</p>
 
-        <div class="fld" style="max-width:760px">
+        <div class="tr-picks">
+          <button type="button" class="tr-pick" id="tr-pick-online">
+            <b>Online training</b>
+            <small>Send a link on WhatsApp — the person trains alone on the phone</small>
+          </button>
+          <button type="button" class="tr-pick" id="tr-pick-class">
+            <b>Classroom training</b>
+            <small>You train your team together — record who attended &amp; their signs</small>
+          </button>
+        </div>
+
+        <div class="fld" style="max-width:760px;margin-top:12px">
           <label for="tr-type">Training type <span class="req">*</span></label>
           <select id="tr-type">
             <option value="online">Online training — share a link, the observer trains alone on the phone</option>
@@ -622,11 +727,11 @@ footer{max-width:1060px;margin:0 auto;padding:0 16px 26px;font-size:11.5px;color
         </div>
         <div class="whichbox">
           <div class="wb-cols">
-            <div class="wb this" id="tr-desc-online"><b>Online</b> — create the training + share the link (WhatsApp / SMS).
-            The observer watches the video <b>90%</b>, answers the test, signs — the submission comes back to
-            <b>Training submissions</b> for your review, then upload → Drive.</div>
-            <div class="wb this" id="tr-desc-class" hidden><b>Classroom / offline</b> — pick the date, ask the questions
-            (tick Yes / No / NA), every attendee signs, write the feedback → <b>Save training record</b> unlocks Stage 2.</div>
+            <div class="wb this" id="tr-desc-online"><b>Online</b> — make the training link and send it.
+            The person watches the video, answers the test and signs — it comes back to you in
+            <b>Training submissions</b> below.</div>
+            <div class="wb this" id="tr-desc-class" hidden><b>Classroom</b> — fill the date, ask the questions
+            (tick Yes / No / NA), every attendee signs, write the feedback → press <b>Save training record</b>.</div>
           </div>
         </div>
 
@@ -634,15 +739,15 @@ footer{max-width:1060px;margin:0 auto;padding:0 16px 26px;font-size:11.5px;color
         <div id="tr-online">
           <div id="tr-existing" class="st2lock" hidden style="margin:12px 0 0"></div>
           <div class="fld" style="margin-top:12px">
-            <label for="tl-video">YouTube video or PPT link <span class="req">*</span></label>
+            <label for="tl-video">1 · Paste the training video / PPT link <span class="req">*</span></label>
             <input type="text" id="tl-video" placeholder="https://www.youtube.com/watch?v=…  or  https://docs.google.com/presentation/d/…">
-            <p class="inlinehint" style="margin:4px 0 0">YouTube plays right inside the page with the 90% rule; a PPT / Slides link opens as a document with a confirmation tick.</p>
+            <p class="inlinehint" style="margin:4px 0 0">YouTube works best — it plays on the phone and counts the watching. A Google Slides / PPT link also works.</p>
           </div>
           <div class="fld" style="margin-top:14px">
-            <label>Test questions <span class="req">*</span> — the observer answers these after watching</label>
+            <label>2 · Test questions <span class="req">*</span> — the person answers these after watching</label>
             <div class="qhead">
               <button type="button" class="ghost" id="tl-q-auto">Load department questions</button>
-              <span class="inlinehint">Questions with options — tick the radio of the CORRECT option; add more options with ＋ Add option</span>
+              <span class="inlinehint">Press the button — the standard questions for your department load by themselves. Tick the CORRECT answer of each question; add more options with ＋ Add option</span>
             </div>
             <div id="tl-q-list"></div>
             <div class="qadd">
@@ -651,15 +756,14 @@ footer{max-width:1060px;margin:0 auto;padding:0 16px 26px;font-size:11.5px;color
             </div>
           </div>
           <div class="fld" style="margin-top:14px">
-            <label>Feedback question <span class="optlbl">(optional)</span> — the observer answers it after the test</label>
+            <label>3 · Feedback question <span class="optlbl">(optional)</span> — the person answers it after the test</label>
             <input type="text" id="tl-fbq-text" placeholder="e.g. How useful was this training for your work?" style="margin-top:4px">
             <div id="tl-fbq-list" style="margin-top:6px"></div>
-            <p class="inlinehint">Type the question to switch it on, then add options with ＋ Add option (max 6). Feedback has NO correct answer —
-            the observer picks one option and may write a comment. Leave empty = the observer writes free feedback.</p>
+            <p class="inlinehint">Optional — leave it empty if you do not want one. If you type a question, add the answer options with ＋ Add option (max 6). The person picks one option and may write a comment.</p>
           </div>
           <button type="button" class="big" id="tl-create" style="margin-top:14px;background:var(--blue);background-color:var(--blue)">Create training link</button>
           <div id="tl-result" hidden style="margin-top:12px">
-            <label style="font-weight:700;font-size:13.5px">Share this link with the observer (BBS person):</label>
+            <label style="font-weight:700;font-size:13.5px">4 · NOW SEND this link to the person (BBS person):</label>
             <div class="pwrow tl-share" style="max-width:none;margin-top:4px">
               <input type="text" id="tl-share" readonly>
               <button type="button" class="ghost" id="tl-copy">Copy link</button>
@@ -667,25 +771,25 @@ footer{max-width:1060px;margin:0 auto;padding:0 16px 26px;font-size:11.5px;color
             <p style="margin:8px 0 0"><a id="tl-wa" class="ghost" href="#" target="_blank" rel="noopener"
                style="display:inline-block;padding:9px 16px;border-radius:8px;text-decoration:none;font-weight:700;color:#0a7d43;border:1px solid #bfe6cf">Share on WhatsApp</a>
             <a id="tl-open" href="#" target="_blank" rel="noopener" style="margin-left:10px">Open the training page</a></p>
-            <p class="hint" style="margin:6px 0 0">The link opens <b>directly from the backend</b> — it works on any phone, on WhatsApp,
-            no app or login needed. Video must be watched <b>90%</b> before the test opens, then feedback → name + signature → submit.
-            When the observer submits, the item moves to <b>To review</b> — check it in <b>Training submissions</b> below.</p>
+            <p class="hint" style="margin:6px 0 0">How to send: press <b>Copy link</b> → paste it in <b>WhatsApp</b> → send to the person. That is all —
+            the link works on any phone, no app or login needed. When the person finishes (watch the video → test → sign),
+            it appears in <b>Training submissions</b> below for your check.</p>
           </div>
         </div>
 
         <!-- ---------- CLASSROOM / OFFLINE: record the team session ---------- -->
         <div id="tr-class" hidden>
           <div class="grid2" style="margin-top:12px">
-            <div class="fld"><label for="mgr-tdate">Training date <span class="req">*</span></label>
+            <div class="fld"><label for="mgr-tdate">1 · Training date <span class="req">*</span></label>
               <input type="date" id="mgr-tdate"></div>
             <div class="fld"><label>Training type</label>
               <input type="text" value="Classroom / offline training" readonly style="background:#f6f7f9;color:#55606d"></div>
           </div>
           <div class="fld" style="margin-top:14px">
-            <label>Training questions <span class="req">*</span> — ask them during the training and mark each answer</label>
+            <label>2 · Training questions <span class="req">*</span> — ask them, then mark each answer</label>
             <div class="qhead">
               <button type="button" class="ghost" id="mgr-q-auto">Auto-generate questions</button>
-              <span class="inlinehint">loads the standard questions for the department — tick Yes / No / NA on the right side of each question</span>
+              <span class="inlinehint">Press the button — your department's standard questions load. For each question tick Yes / No / NA on the right side</span>
             </div>
             <div id="mgr-q-list"></div>
             <div class="qadd">
@@ -695,41 +799,42 @@ footer{max-width:1060px;margin:0 auto;padding:0 16px 26px;font-size:11.5px;color
           </div>
 
           <div class="fld" style="margin-top:14px">
-            <label for="mgr-att-count">How many people attended? <span class="req">*</span></label>
+            <label for="mgr-att-count">3 · How many people attended? <span class="req">*</span></label>
             <input type="number" id="mgr-att-count" min="1" max="60" value="1" style="width:130px">
-            <p class="inlinehint" style="margin:6px 0 8px">Every attendee needs a <b>name + signature</b> — tap <b>Sign</b> and the attendee signs in the pop-up box.</p>
+            <p class="inlinehint" style="margin:6px 0 8px">Type the number of people. Then every person needs a <b>name + signature</b> — tap <b>Sign</b> and the person signs in the pop-up box.</p>
             <div id="mgr-att-list"></div>
           </div>
 
           <div class="fld" style="margin-top:14px">
-            <label for="mgr-feedback">Feedback <span class="req">*</span> — collected after the questions</label>
+            <label for="mgr-feedback">4 · Feedback <span class="req">*</span> — what did the team say?</label>
             <textarea id="mgr-feedback" rows="2" placeholder="What did the attendees say? How did the training go?"></textarea>
           </div>
 
           <button type="button" class="big" id="mgr-save-training" style="margin-top:14px;background:var(--blue);background-color:var(--blue)">Save training record</button>
-          <p class="hint" style="text-align:center;margin:8px 0 0">Saving turns the status to <b>In Progress</b> and a notification email goes to the department manager.</p>
+          <p class="hint" style="text-align:center;margin:8px 0 0">Press <b>Save training record</b> — Step 2 turns green ✓ and Step 3 (after photo + your sign) opens below.</p>
         </div>
       </div>
 
-      <!-- ============ STAGE 2 · COMPLETE OBSERVATION ============ -->
+      <!-- ============ STEP 3 · FINISH THE OBSERVATION ============ -->
       <div class="card" id="mgr-stage2">
-        <h2>Stage 2 · Complete observation</h2>
-        <p class="hint">Upload the <b>AFTER photo</b>, type the <b>manager name</b>, draw the <b>manager signature</b> and submit —
-        the status turns from <b>Open → Completed</b>, the PDF gets its final page 2 and everyone is notified.</p>
-        <div id="mgr-stage2-lock" class="st2lock">Locked — save the <b>Classroom / offline</b> training record first
-        (questions, attendees with signatures, feedback). An <b>Online</b> training finishes in <b>Training submissions</b> below instead.</div>
+        <h2><span class="stepno">Step 3</span> Finish — after photo + your signature</h2>
+        <p class="hint">The last 3 things: attach the <b>AFTER photo</b> (how the place looks now), write your <b>name</b>,
+        draw your <b>signature</b> → press <b>Complete observation</b>. The observation becomes <b>Completed ✓</b>
+        and the final PDF goes to Drive.</p>
+        <div id="mgr-stage2-lock" class="st2lock">Locked — first save the training record in <b>Step 2</b> (Classroom).
+        An <b>Online</b> training finishes in <b>Training submissions</b> below instead.</div>
         <div id="mgr-stage2-body" hidden>
           <div class="fld" style="margin-top:4px">
-            <label for="mgr-name">Manager name <span class="req">*</span></label>
+            <label for="mgr-name">1 · Manager name <span class="req">*</span></label>
             <input type="text" id="mgr-name" placeholder="Full name of the department manager">
           </div>
           <div class="fld" style="margin-top:12px">
-            <label>Manager signature <span class="req">*</span> — draw inside the box</label>
+            <label>2 · Manager signature <span class="req">*</span> — draw inside the box</label>
             <canvas id="mgr-sig" width="640" height="150"></canvas>
             <div style="margin-top:6px"><button type="button" class="mini" id="mgr-sig-clear">Clear signature</button></div>
           </div>
           <div class="fld" style="margin-top:12px">
-            <label>After photo <span class="req">*</span></label>
+            <label>3 · After photo <span class="req">*</span></label>
             <div class="mgr-photo" id="mgr-after-box">
               <input type="file" accept="image/*" id="mgr-after-file" hidden>
               <img id="mgr-after-img" alt="After photo" hidden>
@@ -770,20 +875,77 @@ footer{max-width:1060px;margin:0 auto;padding:0 16px 26px;font-size:11.5px;color
   </div>
 
   <div id="a-dash" hidden>
-    <div class="card">
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
-        <div style="display:flex;align-items:baseline;gap:10px;min-width:0">
-          <h2 style="margin:0">Summary</h2>
-          <span id="build-tag" style="font-size:11px;color:#94a3b8;white-space:nowrap"></span>
-        </div>
-        <button type="button" class="ghost" id="btn-settings" style="padding:8px 14px">Backend settings</button>
+    <div id="a-topbar">
+      <button type="button" id="a-burger" aria-label="Open menu" title="Menu">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <div class="a-top-title">
+        <h2 id="a-sec-title">Summary</h2>
+        <span id="build-tag" style="font-size:11px;color:#94a3b8;white-space:nowrap"></span>
       </div>
+      <button type="button" class="ghost" id="btn-settings" style="padding:8px 14px">Backend settings</button>
+    </div>
+
+    <div class="admin-shell">
+      <aside id="a-sidebar" aria-label="Admin sections">
+        <div class="a-side-head">
+          <span class="a-side-cap">Admin menu</span>
+          <button type="button" id="a-side-min" title="Collapse / expand menu">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M11 7l-5 5 5 5M18 7l-5 5 5 5"/></svg>
+          </button>
+        </div>
+        <nav id="a-side-nav">
+          <button type="button" class="a-item on" data-sec="summary" title="Summary">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6"/></svg>
+            <span class="a-lbl">Summary</span>
+          </button>
+          <button type="button" class="a-item" data-sec="depts" title="Departments">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V5.5A1.5 1.5 0 0 1 5.5 4h7A1.5 1.5 0 0 1 14 5.5V21"/><path d="M14 10h4.5A1.5 1.5 0 0 1 20 11.5V21"/><path d="M7.5 8h3M7.5 12h3M7.5 16h3"/><path d="M2.5 21h19"/></svg>
+            <span class="a-lbl">Departments</span>
+          </button>
+          <button type="button" class="a-item" data-sec="actions" title="Open actions">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4.5 6.5h2M4.5 12h2M4.5 17.5h2"/><path d="M10 6.5h9.5M10 12h9.5M10 17.5h9.5"/></svg>
+            <span class="a-lbl">Open actions</span>
+            <span class="a-badge" id="a-badge-actions" hidden></span>
+          </button>
+          <button type="button" class="a-item" data-sec="reports" title="Reports">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3.5 21h17"/><path d="M6.5 21v-7M11.5 21V5M16.5 21v-10"/></svg>
+            <span class="a-lbl">Reports</span>
+          </button>
+          <button type="button" class="a-item" data-sec="training" title="Training links">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><path d="M10.2 8.6l5.2 3.4-5.2 3.4z"/></svg>
+            <span class="a-lbl">Training links</span>
+            <span class="a-badge" id="a-badge-training" hidden></span>
+          </button>
+          <button type="button" class="a-item" data-sec="managers" title="Department managers">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.4"/><path d="M2.8 20a6.2 6.2 0 0 1 12.4 0"/><circle cx="17.3" cy="9.4" r="2.5"/><path d="M15.9 15.8a4.8 4.8 0 0 1 5.3 4.2"/></svg>
+            <span class="a-lbl">Department managers</span>
+          </button>
+          <button type="button" class="a-item" data-sec="passwords" title="Passwords">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="9.5" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/><path d="M12 14.5v2"/></svg>
+            <span class="a-lbl">Passwords</span>
+          </button>
+          <button type="button" class="a-item" data-sec="qr" title="Employee QR code">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h2.5v2.5H14zM19.5 14H20M14 19.5H14.5M17 17h3v3h-3z"/></svg>
+            <span class="a-lbl">Employee QR code</span>
+          </button>
+          <button type="button" class="a-item" data-sec="tools" title="Tools">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 6.5a4.6 4.6 0 0 0-6.1 5.9L3 17.8 6.2 21l5.4-5.4a4.6 4.6 0 0 0 5.9-6.1l-2.9 2.9-2.6-.5-.5-2.6z"/></svg>
+            <span class="a-lbl">Tools</span>
+          </button>
+        </nav>
+        <div class="a-side-foot">BBS · Admin</div>
+      </aside>
+      <div id="a-overlay"></div>
+
+      <div class="a-main">
+    <div class="card a-sec on" id="a-sec-summary">
       <div class="statgrid" id="a-cards"></div>
       <h3 style="font-size:13.5px;margin:16px 0 0">Observations per month (last 6)</h3>
       <div class="bars" id="a-monthly"></div>
     </div>
 
-    <div class="card">
+    <div class="card a-sec" id="a-sec-depts">
       <h2>Departments — status &amp; full process (click to open)</h2>
       <p class="hint">One block per department. <b>Click a department block and the box OPENS</b>:
       the open observations, the in-progress ones (training created/saved — after photo / sign-off
@@ -799,7 +961,7 @@ footer{max-width:1060px;margin:0 auto;padding:0 16px 26px;font-size:11.5px;color
       <div class="admin-blocks" id="a-dept-blocks"></div>
     </div>
 
-    <div class="card">
+    <div class="card a-sec" id="a-sec-actions">
       <h2>Open actions</h2>
       <p class="hint">Change the status and press Update — it is written back to the Observations sheet.</p>
       <div class="actgroup"><h3>Open <span class="cnt" id="c-open"></span></h3><div id="a-open"></div></div>
@@ -808,7 +970,7 @@ footer{max-width:1060px;margin:0 auto;padding:0 16px 26px;font-size:11.5px;color
       <div class="actgroup"><h3>Completed <span class="cnt" id="c-done"></span></h3><div id="a-done"></div></div>
     </div>
 
-    <div class="card">
+    <div class="card a-sec" id="a-sec-reports">
       <h2>Reports</h2>
       <div class="grid2">
         <div><h3 style="font-size:13.5px;margin:0 0 8px">By observer</h3><table class="tbl" id="a-obs"></table></div>
@@ -820,7 +982,7 @@ footer{max-width:1060px;margin:0 auto;padding:0 16px 26px;font-size:11.5px;color
         style="color:var(--blue);font-weight:700;text-decoration:none">Open the data spreadsheet</a></p>
     </div>
 
-    <div class="card">
+    <div class="card a-sec" id="a-sec-training">
       <h2>Training links — observer self-training</h2>
       <p class="hint">Each department manager creates a self-training link for the observer (video → 90% watched →
       test → feedback → name + signature + submit). The submissions appear here; the manager checks everything
@@ -830,7 +992,7 @@ footer{max-width:1060px;margin:0 auto;padding:0 16px 26px;font-size:11.5px;color
       <div style="overflow-x:auto"><table class="tbl" id="a-tlinks"></table></div>
     </div>
 
-    <div class="card">
+    <div class="card a-sec" id="a-sec-managers">
       <h2>Department managers — one card per department</h2>
       <p class="hint">When an employee submits an observation of a department, the report email goes to
       that department's manager. Leave the email empty for departments without a manager —
@@ -845,7 +1007,7 @@ footer{max-width:1060px;margin:0 auto;padding:0 16px 26px;font-size:11.5px;color
       <div id="a-mgr-cards" class="mgr-cards"></div>
     </div>
 
-    <div class="card">
+    <div class="card a-sec" id="a-sec-passwords">
       <h2>Passwords — Settings sheet</h2>
       <p class="hint">The <b>Manager password</b> is the main login for the <b>Manager Update</b> tab (it sees
       ALL departments); the <b>Admin password</b> is the login for this dashboard. Separate
@@ -867,7 +1029,7 @@ footer{max-width:1060px;margin:0 auto;padding:0 16px 26px;font-size:11.5px;color
       everyone logging into the Manager Update tab must use the new one.</p>
     </div>
 
-    <div class="card">
+    <div class="card a-sec" id="a-sec-qr">
       <h2>Employee QR code — scan to open the BBS form</h2>
       <p class="hint">Print this QR code and stick it at the gate, shop floor or notice board. An employee
       points the phone camera at it and the <b>BBS observation form (first sheet)</b> opens directly —
@@ -896,7 +1058,7 @@ footer{max-width:1060px;margin:0 auto;padding:0 16px 26px;font-size:11.5px;color
       <p class="hint" id="qr-note" hidden style="margin-top:8px;color:#b00020"></p>
     </div>
 
-    <div class="card">
+    <div class="card a-sec" id="a-sec-tools">
       <h2>Tools</h2>
       <div class="pwrow">
         <input type="text" id="a-ref" placeholder="Ref No, e.g. BBS-202611-0007">
@@ -926,12 +1088,16 @@ footer{max-width:1060px;margin:0 auto;padding:0 16px 26px;font-size:11.5px;color
         <button type="button" class="ghost" id="a-reset-count" style="padding:9px 18px">Reset slip count</button>
         <p class="hint" style="margin:6px 0 0">Slip numbers start <b>by themselves at 0001 on the 1st of every
         new month</b> — the first slip of December is <b>BBS-202612-0001</b>, the next month begins again
-        at 0001. Press this button only when trial submissions got counted and the next slip must be
-        number 1 again: the count of the current month goes back to zero and the next observation
-        becomes <b>BBS-&lt;month&gt;-0001</b>. Photos, sheets and Drive files are not touched.</p>
+        at 0001. <b>The series lives in the Google Sheet now</b>: every row carries its number in the
+        <b>Serial No</b> column, and the next slip = the biggest serial of this month + 1. To adjust the
+        series just edit or delete the rows in the Google Sheet — no button or code needed. This button
+        only clears the old hidden counter and shows which slip number comes next. Photos, sheets and
+        Drive files are not touched.</p>
         <div id="a-rc-result" hidden style="margin-top:10px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13px;background:#f6fbf7"></div>
       </div>
     </div>
+      </div><!-- /a-main -->
+    </div><!-- /admin-shell -->
   </div>
 </section>
 
@@ -4146,6 +4312,71 @@ function wireStatusButtons(container, pw){
   });
 }
 
+/* ============================================================ ADMIN SIDEBAR / DRAWER
+   One section at a time — no endless scrolling:
+   • Desktop (≥1000px): sticky sidebar on the left, collapsible to icons.
+   • Mobile  (<1000px): hamburger in the top bar opens a slide-out drawer
+     with a dark overlay; tap a section → it opens and the drawer closes. */
+const A_SECTIONS = [
+  { id:'summary',   title:'Summary' },
+  { id:'depts',     title:'Departments — status & full process' },
+  { id:'actions',   title:'Open actions' },
+  { id:'reports',   title:'Reports' },
+  { id:'training',  title:'Training links — observer self-training' },
+  { id:'managers',  title:'Department managers' },
+  { id:'passwords', title:'Passwords — Settings sheet' },
+  { id:'qr',        title:'Employee QR code' },
+  { id:'tools',     title:'Tools' }
+];
+let A_CUR = 'summary';                                   // the section shown right now
+
+function aShow(id){
+  if (!A_SECTIONS.some(s => s.id === id)) id = 'summary';
+  A_CUR = id;
+  A_SECTIONS.forEach(s => {
+    const card = document.getElementById('a-sec-' + s.id);
+    if (card) card.classList.toggle('on', s.id === id);  // one card visible at a time
+  });
+  const nav = document.getElementById('a-side-nav');
+  if (nav) nav.querySelectorAll('.a-item').forEach(b =>
+    b.classList.toggle('on', b.getAttribute('data-sec') === id));
+  const t = document.getElementById('a-sec-title');       // top-bar title
+  if (t) t.textContent = (A_SECTIONS.find(s => s.id === id) || {}).title || 'Summary';
+  aDrawer(false);                                        // close the mobile drawer
+  window.scrollTo({ top: 0, behavior: 'smooth' });       // start at the top of the section
+}
+
+function aDrawer(open){                                  // mobile slide-out drawer
+  const sb = document.getElementById('a-sidebar');
+  const ov = document.getElementById('a-overlay');
+  if (!sb) return;
+  sb.classList.toggle('open', !!open);
+  if (ov) ov.classList.toggle('show', !!open);
+  document.body.style.overflow = open ? 'hidden' : '';   // lock the page while open
+}
+
+function aCollapse(min){                                 // desktop: collapse to icons
+  const sb = document.getElementById('a-sidebar');
+  if (!sb) return;
+  sb.classList.toggle('min', !!min);
+  try { localStorage.setItem('bbs_side_min', min ? '1' : '0'); } catch (e) {}
+}
+try { if (localStorage.getItem('bbs_side_min') === '1') aCollapse(true); } catch (e) {}
+
+(function wireAdminNav(){
+  const nav = document.getElementById('a-side-nav');
+  if (nav) nav.querySelectorAll('.a-item').forEach(b =>
+    b.addEventListener('click', () => aShow(b.getAttribute('data-sec'))));
+  const burger = document.getElementById('a-burger');
+  if (burger) burger.addEventListener('click', () => aDrawer(true));
+  const ov = document.getElementById('a-overlay');
+  if (ov) ov.addEventListener('click', () => aDrawer(false));
+  const minBtn = document.getElementById('a-side-min');
+  if (minBtn) minBtn.addEventListener('click', () =>
+    aCollapse(!document.getElementById('a-sidebar').classList.contains('min')));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') aDrawer(false); });
+})();
+
 function adminLoad(pw){
   return API.call({ action:'getAdminData', password:pw }).then(d => {
     ADMIN_PW = pw;
@@ -4235,6 +4466,19 @@ function adminLoad(pw){
     const cur = d.passwords || {};
     $('#a-mgr-pw-now').value   = cur.manager || '';
     $('#a-admin-pw-now').value = cur.admin || '';
+
+    /* sidebar: keep the current section open + refresh the count badges */
+    aShow(A_CUR);
+    const ab = document.getElementById('a-badge-actions');   // open + overdue
+    if (ab) {
+      const n = (((d.actions || {}).open || []).length) + (((d.actions || {}).overdue || []).length);
+      ab.textContent = n; ab.hidden = !n;
+    }
+    const tb = document.getElementById('a-badge-training');  // submissions waiting for review
+    if (tb) {
+      const n = ((d.training || {}).submitted) || 0;
+      tb.textContent = n; tb.hidden = !n;
+    }
   });
 }
 
@@ -4329,20 +4573,23 @@ function edRender(o){
   edBindPhotos();
 }
 
-/* photo card inside the editor: thumbnail + Change / Delete buttons */
+/* photo card inside the editor: thumbnail + Change / Delete buttons.
+   The stored Drive link is converted to a real IMAGE URL (driveImgSrc_) —
+   the raw file link is an HTML page and would show an empty box. */
 function edPhotoCard(slot, url){
   const has = !!(url && String(url).trim());
   const title = slot === 'before' ? 'Before photo' : 'After photo (sign-off)';
   return '<div class="fld" style="margin:0"><label>' + title + '</label>' +
     '<div style="display:flex;gap:10px;align-items:flex-start">' +
-      '<div id="ed-ph-' + slot + '-box" style="flex:0 0 110px;height:84px;border:1px solid var(--line);border-radius:8px;' +
-        'display:flex;align-items:center;justify-content:center;overflow:hidden;background:#fff">' +
-        (has ? '<img src="' + escAttr_(url) + '" style="max-width:100%;max-height:100%">' : '<span class="hint">No photo</span>') +
+      '<div id="ed-ph-' + slot + '-box" title="Click the picture to open it in Drive" style="flex:0 0 110px;height:84px;border:1px solid var(--line);border-radius:8px;' +
+        'display:flex;align-items:center;justify-content:center;overflow:hidden;background:#fff;cursor:' + (has ? 'zoom-in' : 'default') + '">' +
+        (has ? '<img src="' + escAttr_(driveImgSrc_(url)) + '" style="max-width:100%;max-height:100%">' : '<span class="hint">No photo</span>') +
       '</div>' +
       '<div style="display:flex;flex-direction:column;gap:6px">' +
         '<button type="button" class="ghost" id="ed-ph-' + slot + '-set" style="padding:6px 12px">Change / add</button>' +
         '<button type="button" class="ghost" id="ed-ph-' + slot + '-del" style="padding:6px 12px"' + (has ? '' : ' disabled') + '>Delete</button>' +
         '<input type="file" id="ed-ph-' + slot + '-file" accept="image/*" hidden>' +
+        '<span class="hint" style="font-size:10px;max-width:120px">click the picture to open it</span>' +
       '</div>' +
     '</div></div>';
 }
@@ -4350,14 +4597,27 @@ function edPhotoCard(slot, url){
 function edRestorePhotoBox(slot){
   const url = ED_CUR ? String(ED_CUR[slot === 'before' ? 'Before Photo Link' : 'After Photo Link'] || '') : '';
   $('#ed-ph-' + slot + '-box').innerHTML = url
-    ? '<img src="' + escAttr_(url) + '" style="max-width:100%;max-height:100%">'
+    ? '<img src="' + escAttr_(driveImgSrc_(url)) + '" style="max-width:100%;max-height:100%">'
     : '<span class="hint">No photo</span>';
+  $('#ed-ph-' + slot + '-box').style.cursor = url ? 'zoom-in' : 'default';
   $('#ed-ph-' + slot + '-del').disabled = !url;
 }
 
 function edBindPhotos(){
   ['before','after'].forEach(function (slot) {
     const file = $('#ed-ph-' + slot + '-file');
+    /* thumbnail failed to load (file unshared / deleted)? → say it plainly */
+    const img = $('#ed-ph-' + slot + '-box img');
+    if (img) img.addEventListener('error', function () {
+      const box = $('#ed-ph-' + slot + '-box');
+      if (box) box.innerHTML = '<span class="hint" style="font-size:10px;text-align:center;padding:4px">Preview cannot load — the photo stays in Drive. Use Change / add to replace it.</span>';
+    });
+    /* click the picture → open the full photo in Drive (new tab) */
+    $('#ed-ph-' + slot + '-box').addEventListener('click', function () {
+      if (ED_PHOTOS[slot].set || ED_PHOTOS[slot].del) return;   // a new pick is being previewed
+      const u = ED_CUR ? String(ED_CUR[slot === 'before' ? 'Before Photo Link' : 'After Photo Link'] || '') : '';
+      if (u) window.open(u, '_blank');
+    });
     $('#ed-ph-' + slot + '-set').addEventListener('click', () => file.click());
     file.addEventListener('change', async () => {
       const f = file.files && file.files[0];
@@ -4387,6 +4647,19 @@ function edBindPhotos(){
 }
 
 function escAttr_(s){ return esc(String(s == null ? '' : s)).replace(/"/g, '&quot;'); }
+
+/* A Drive file link (https://drive.google.com/file/d/ID/view…) is a WEB PAGE,
+   not an image — an <img src> fed with it shows NOTHING (broken thumbnail).
+   Convert any Drive link to the direct THUMBNAIL image URL; it always renders
+   because every photo/signature is saved with "anyone with the link can view".
+   data: previews and non-Drive links pass through unchanged. */
+function driveImgSrc_(url){
+  const s = String(url || '').trim();
+  if (!s || /^data:/i.test(s)) return s;
+  let m = s.match(/[?&]id=([A-Za-z0-9_-]{10,})/i);
+  if (!m) m = s.match(/\/file\/d\/([A-Za-z0-9_-]{10,})/i);
+  return m ? ('https://drive.google.com/thumbnail?id=' + m[1] + '&sz=w400') : s;
+}
 
 $('#a-edit').addEventListener('click', () => {
   const ref = $('#a-ref').value.trim();
@@ -4457,20 +4730,22 @@ $('#a-organize').addEventListener('click', async () => {
   }
 });
 
-/* ---- Reset slip count: current month back to ZERO → next slip = 0001 ---- */
+/* ---- Slip series: the series lives in the GOOGLE SHEET ("Serial No"
+   column) — next slip = biggest serial of this month + 1. This button only
+   clears the old hidden counter and shows what the sheet says. ---- */
 $('#a-reset-count').addEventListener('click', async () => {
   if (!ADMIN_PW){ toast('Admin session lost — please log in again.'); return; }
-  if (!window.confirm('Set the slip count of this month back to ZERO?\nThe next observation will get slip number 0001 again.')) return;
+  if (!window.confirm('Show the slip series and clear the old hidden counter?\n\nThe slip number comes from the GOOGLE SHEET now: the next slip = the biggest "Serial No" of this month + 1. To adjust the series, edit or delete the rows in the Google Sheet — every new month starts at 0001 by itself.')) return;
   const btn = $('#a-reset-count');
-  btn.disabled = true; btn.textContent = 'Resetting…';
+  btn.disabled = true; btn.textContent = 'Checking…';
   try{
     const r = await API.call({ action:'resetSlipCount', password: ADMIN_PW });
     $('#a-rc-result').innerHTML =
-      '<b>Done.</b> The count is zero again — the next slip will be <b>' + esc(r.nextRef || '') + '</b>' +
+      '<b>Done.</b> The next slip will be <b>' + esc(r.nextRef || '') + '</b>' +
       (r.month ? ' (month ' + esc(r.month) + ').' : '.') +
-      '<div style="margin-top:6px;color:#55606d">Every new month starts at 0001 by itself — no need to press this again.</div>';
+      '<div style="margin-top:6px;color:#55606d">The series lives in the Google Sheet — open the spreadsheet and look at the <b>Serial No</b> column: the next slip = the biggest serial of this month + 1. Edit or delete the rows there to adjust the series; every new month starts at 0001 by itself.</div>';
     $('#a-rc-result').hidden = false;
-    toast('Slip count reset — next slip: ' + (r.nextRef || '0001'));
+    toast('Slip series: next slip ' + (r.nextRef || '—'));
   }catch(e){
     toast(/invalid admin password/i.test(e.message)
       ? 'Reset failed: admin password changed — please log in to the Admin Dashboard again, then press Reset slip count.'
@@ -4860,9 +5135,15 @@ function applyTrType(){
   $('#tr-class').hidden  = t !== 'class';
   $('#tr-desc-online').hidden = t !== 'online';
   $('#tr-desc-class').hidden  = t !== 'class';
+  const po = $('#tr-pick-online'), pc = $('#tr-pick-class');
+  if (po) po.classList.toggle('sel', t === 'online');
+  if (pc) pc.classList.toggle('sel', t === 'class');
   if (t === 'online') renderTrExisting();
 }
 $('#tr-type').addEventListener('change', applyTrType);
+/* the two BIG buttons above the select — one tap shows only that way */
+$('#tr-pick-online').addEventListener('click', () => { $('#tr-type').value = 'online'; applyTrType(); });
+$('#tr-pick-class').addEventListener('click', () => { $('#tr-type').value = 'class'; applyTrType(); });
 
 /* Existing training link for THIS observation — the manager sees at once
    where the online training stands: created (waiting for the observer),
@@ -5000,7 +5281,7 @@ function renderAttendees(){
     return '<div class="attrow" data-i="' + i + '">' +
       '<span class="attn">#' + (i + 1) + '</span>' +
       '<input type="text" class="att-name" placeholder="Attendee name" value="' + esc(a.name) + '">' +
-      '<img class="att-thumb" alt="signature"' + (thumbSrc ? ' src="' + esc(thumbSrc) + '"' : ' hidden') + '>' +
+      '<img class="att-thumb" alt="signature"' + (thumbSrc ? ' src="' + esc(driveImgSrc_(thumbSrc)) + '"' : ' hidden') + '>' +
       '<span class="att-state ' + (thumbSrc ? 'ok">\u2713 signed' : 'no">not signed') + '</span>' +
       '<button type="button" class="mini att-signbtn">' + (thumbSrc ? 'Change' : 'Sign') + '</button>' +
     '</div>';
@@ -5316,6 +5597,14 @@ $('#mgr-login').addEventListener('click', () => {
 $('#mgr-pass').addEventListener('keydown', e => { if (e.key === 'Enter') $('#mgr-login').click(); });
 
 /* ---------- completion panel (Stage 1 + Stage 2) ---------- */
+/* Guide chips (top of the manager panel): 1 actions · 2 training · 3 finish.
+   null = leave that chip unchanged. */
+function mgrGuideChips(a, t, c){
+  const set = (sel, v) => { if (v === null || v === undefined) return; const el = $(sel); if (!el) return;
+    el.textContent = v ? '✓ done' : 'to do'; el.classList.toggle('ok', !!v); };
+  set('#mstep-chip-1', a); set('#mstep-chip-2', t); set('#mstep-chip-3', c);
+}
+
 function openCompletePanel(ref){
   const item = (MGR_QUEUE.pending || []).find(x => x.ref === ref);
   if (!item){ toast('Observation not found in the queue — refreshing.'); mgrLoad(MGR_PW).catch(()=>{}); return; }
@@ -5358,6 +5647,9 @@ function openCompletePanel(ref){
     $('#mgr-feedback').value = '';
     $('#mgr-saved-chip').hidden = true;
   }
+  /* guide chips reflect what is ALREADY saved for this slip */
+  mgrGuideChips(!!(item.correctiveAction && item.responsible && item.targetDateISO),
+                !!item.trainingDone, false);
   /* ONE dropdown: a saved record → Classroom (continue there); nothing
      saved yet → Online (create + share the link) is the default */
   $('#tr-type').value = item.trainingDone ? 'class' : 'online';
@@ -5415,6 +5707,7 @@ $('#mgr-save-actions').addEventListener('click', async () => {
     MGR_CURRENT.responsible      = res.responsible;
     MGR_CURRENT.targetDateISO    = res.targetDateISO;
     $('#mgr-actions-chip').hidden = false;
+    mgrGuideChips(true);
     toast(res.ref + ' actions saved — the PDF report (page 1) is updated.');
     mgrLoad(MGR_PW).catch(() => {});   // refresh the queue badges in the background
   }catch(e){
@@ -5462,9 +5755,10 @@ $('#mgr-save-training').addEventListener('click', async () => {
                                           : { name: a.name, savedUrl: a.savedUrl }),
       feedback:      feedback
     }});
-    toast(res.ref + ' training recorded (status: ' + res.status + ') — notification sent. Stage 2 is open below.');
+    toast(res.ref + ' training recorded (status: ' + res.status + ') — notification sent. Step 3 is open below.');
     /* keep the panel state in sync + unlock Stage 2 */
     MGR_CURRENT.trainingDone   = true;
+    mgrGuideChips(null, true);
     MGR_CURRENT.trainingDateISO = trainingDate;
     MGR_CURRENT.trainingMode   = mode;
     MGR_CURRENT.trainingLink   = mode === 'Online' ? link : '';
@@ -5508,6 +5802,7 @@ $('#mgr-complete').addEventListener('click', async () => {
     toast(res.ref + ' COMPLETED — status turned to Completed. The 2-page PDF is updated.' +
       (res.folder ? ' Drive folder: ' + res.folder : ''));
     if (res.pdfUrl) window.open(res.pdfUrl, '_blank');
+    mgrGuideChips(null, null, true);
     $('#mgr-panel').hidden = true;
     MGR_CURRENT = null;
     await mgrLoad(MGR_PW);
@@ -5760,7 +6055,7 @@ function tlItemHtml(t){
           (t.submittedAt ? ' \u00b7 submitted ' + esc(t.submittedAt) : '') + '</div>' +
           '<div style="margin:6px 0">' + (qHtml || '<div class="mut">No test questions on this link.</div>') + '</div>' +
           fbHtml +
-          (t.signatureUrl ? '<div style="margin-top:6px"><img src="' + esc(t.signatureUrl) +
+          (t.signatureUrl ? '<div style="margin-top:6px"><img src="' + esc(driveImgSrc_(t.signatureUrl)) +
             '" alt="employee signature" style="height:44px;border:1px solid var(--line);border-radius:6px;background:#fff"></div>' : '') +
           (t.status === 'Submitted' && !canFile
             ? '<button type="button" class="ghost" data-tl-continue="' + esc(t.token) + '" style="margin-top:10px">Reviewed \u2014 continue to upload \u2193</button>'
